@@ -1,0 +1,52 @@
+{
+  "model_name": "XGBoost",
+  "model_class": "XGBRegressor",
+  "exported_at": "2026-07-17T02:31:17+00:00",
+  "random_state": 42,
+  "rul_clip": 125,
+  "roll_window": 8,
+  "keep_sensors": [
+    "sensor_07",
+    "sensor_15",
+    "sensor_21",
+    "sensor_02",
+    "sensor_12",
+    "sensor_04",
+    "sensor_11"
+  ],
+  "feature_cols": [
+    "op_setting_1",
+    "op_setting_2",
+    "op_setting_3",
+    "sensor_07",
+    "sensor_15",
+    "sensor_21",
+    "sensor_02",
+    "sensor_12",
+    "sensor_04",
+    "sensor_11",
+    "sensor_07_rmean",
+    "sensor_15_rmean",
+    "sensor_21_rmean",
+    "sensor_02_rmean",
+    "sensor_12_rmean",
+    "sensor_04_rmean",
+    "sensor_11_rmean",
+    "sensor_07_rstd",
+    "sensor_15_rstd",
+    "sensor_21_rstd",
+    "sensor_02_rstd",
+    "sensor_12_rstd",
+    "sensor_04_rstd",
+    "sensor_11_rstd"
+  ],
+  "risk_thresholds": {
+    "high_below": 30,
+    "medium_below": 70
+  },
+  "validation_metrics": {
+    "MAE": 16.033960342407227,
+    "RMSE": 21.118038678276623,
+    "R2": 0.7428009510040283
+  }
+}
