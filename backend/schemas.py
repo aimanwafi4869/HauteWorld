@@ -76,6 +76,55 @@ class FeatureImportance(BaseModel):
     importance: float
 
 
+class ExplainabilityResponse(BaseModel):
+    method: str
+    note: str
+    top_features: list[FeatureImportance]
+
+
+class FleetPrioritizationRequest(BaseModel):
+    engines: list[EngineData] = Field(min_length=1)
+    k_slots: int = Field(default=5, ge=1,
+                         description="Maintenance slots available this cycle")
+    cost_scheduled: float = Field(default=10_000, gt=0,
+                                  description="Cost of one planned maintenance")
+    cost_unscheduled: float = Field(default=50_000, gt=0,
+                                    description="Cost of one unplanned failure")
+
+    @field_validator("engines")
+    @classmethod
+    def engine_ids_must_be_unique(cls, engines: list[EngineData]) -> list[EngineData]:
+        ids = [e.engine_id for e in engines]
+        if len(set(ids)) != len(ids):
+            raise ValueError("duplicate engine_id values in fleet")
+        return engines
+
+
+class RankedEngine(BaseModel):
+    rank: int
+    engine_id: int | str
+    predicted_rul: float
+    risk_score: float
+    risk_level: Literal["High", "Medium", "Low"]
+    selected: bool
+
+
+class FleetSummary(BaseModel):
+    engines_total: int
+    slots_used: int
+    predicted_critical: int
+    critical_covered: int
+    cost_no_prioritization: float
+    cost_with_prioritization: float
+    estimated_savings: float
+    note: str
+
+
+class FleetPrioritizationResponse(BaseModel):
+    ranked: list[RankedEngine]
+    summary: FleetSummary
+
+
 class HealthResponse(BaseModel):
     model_config = ConfigDict(protected_namespaces=())
 

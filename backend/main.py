@@ -6,7 +6,9 @@ from fastapi import FastAPI, Query
 from backend.schemas import (
     CycleReading,
     EngineData,
-    FeatureImportance,
+    ExplainabilityResponse,
+    FleetPrioritizationRequest,
+    FleetPrioritizationResponse,
     HealthResponse,
     ModelInfo,
     PredictionResponse,
@@ -14,6 +16,7 @@ from backend.schemas import (
 from backend.services.artifacts import get_artifacts
 from backend.services.explainability import global_feature_importances
 from backend.services.prediction import predict_engine
+from backend.services.prioritization import prioritize_fleet
 
 
 def verify_schema_matches_metadata() -> None:
@@ -63,7 +66,6 @@ def model_info() -> ModelInfo:
         risk_thresholds=meta["risk_thresholds"],
     )
 
-
 @app.post("/predict", response_model=PredictionResponse)
 def predict(engine: EngineData) -> PredictionResponse:
     return predict_engine(engine)
@@ -74,8 +76,13 @@ def predict_batch(engines: list[EngineData]) -> list[PredictionResponse]:
     return [predict_engine(engine) for engine in engines]
 
 
-@app.get("/explainability/importance", response_model=list[FeatureImportance])
+@app.post("/prioritize", response_model=FleetPrioritizationResponse)
+def prioritize(request: FleetPrioritizationRequest) -> FleetPrioritizationResponse:
+    return prioritize_fleet(request)
+
+
+@app.get("/explainability/importance", response_model=ExplainabilityResponse)
 def feature_importance(
     top_n: int = Query(default=10, ge=1, le=24),
-) -> list[FeatureImportance]:
+) -> ExplainabilityResponse:
     return global_feature_importances(top_n)
